@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Palm Connect</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d2a23">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--paper:#f5f0e7;--muted:rgba(245,240,231,.62);--line:rgba(255,255,255,.16);--terra:#c46f3e;--ok:#5fd07d}
+*{box-sizing:border-box}
+html{background:#121a16}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 90% at 20% 15%,#2a3d32,#121a16);color:var(--paper);font:16px/1.45 Jost,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:1040px;margin:0 auto;padding:max(5vh,24px) 28px 48px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font:600 38px/1.05 'Cormorant Garamond',Georgia,serif;margin:0;letter-spacing:.01em}
+h1 small{display:block;font:500 13px/1 Jost,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.sub{color:var(--muted);margin:10px 0 0}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer}
+.b{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);border-radius:99px;padding:10px 18px;min-height:46px}
+.b.pri{background:var(--terra);border-color:var(--terra);color:#fff}
+.b:disabled{opacity:.5}
+h2{font:500 13px/1 Jost,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:34px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pc{position:relative;border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:20px;padding:20px 22px 18px;min-height:150px;display:flex;flex-direction:column;gap:6px;text-align:left;transition:background .2s,transform .15s}
+.pc.go{cursor:pointer}
+.pc.go:active{transform:scale(.985)}
+.pc.go:hover{background:rgba(255,255,255,.12)}
+.pc.off{opacity:.55}
+.pc.last{border-color:var(--terra);box-shadow:0 0 0 1px var(--terra) inset}
+.pc b{font:600 27px/1.1 'Cormorant Garamond',Georgia,serif;padding-right:96px;word-break:break-word}
+.pc .m{font-size:14px;color:var(--muted)}
+.pc .st{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:auto;padding-top:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:#8a8a8a;flex:none}.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.tools{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.ic{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.2);display:grid;place-items:center;font-size:19px;line-height:1}
+.ic.fav{color:#f0c46a;border-color:rgba(240,196,106,.6)}
+.tag{display:inline-block;font:500 12px/1 Jost,system-ui,sans-serif;background:var(--terra);color:#fff;border-radius:99px;padding:4px 9px;margin-left:8px;vertical-align:4px}
+.empty{grid-column:1/-1;padding:24px;border:1px dashed rgba(255,255,255,.25);border-radius:18px;color:var(--muted)}
+.empty b{color:var(--paper)}
+.state{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:10px;min-height:24px;margin-top:18px}
+.spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--paper);border-radius:50%;animation:r 1s linear infinite}
+.prog{height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;width:180px}.prog i{display:block;height:100%;background:var(--terra);width:0;transition:width .3s}
+@keyframes r{to{transform:rotate(360deg)}}
+.help{margin-top:18px;padding:18px 20px;border-radius:16px;background:rgba(196,111,62,.14);border:1px solid rgba(196,111,62,.5);display:none}
+.help.on{display:block}
+.help ol{margin:8px 0 0;padding-left:20px}
+dialog{border:none;border-radius:20px;background:#1d2a23;color:var(--paper);padding:24px;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h3{margin:0 0 6px;font:600 26px/1.1 'Cormorant Garamond',Georgia,serif}
+dialog label{display:block;font-size:14px;color:var(--muted);margin:16px 0 6px}
+dialog input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--paper)}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+dialog .note{font-size:13px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1><small>The Palm Group</small>The Palm Connect</h1><p class="sub">Finds the presentation PCs on this Wi-Fi. Tap one to connect.</p></div>
+    <div class="bar"><button class="b" id="settings" type="button">Settings</button><button class="b pri" id="scan" type="button">Scan network</button></div>
+  </header>
+  <div class="state" id="state"></div>
+  <div class="help" id="help"><b>The tablet needs permission to look on the Wi-Fi.</b>
+    <ol><li>Tap the lock or settings icon next to the address bar.</li><li>Open <i>Permissions</i> (or <i>Site settings</i>) and allow <i>Local network access</i>.</li><li>Come back and tap <b>Scan network</b>.</li></ol>
+    <p class="sub" style="margin-top:10px">Also check that the tablet is on the office Wi-Fi and the PC's presenter window is open.</p></div>
+  <section id="favsec"><h2>Favourites</h2><div class="grid" id="favs"></div></section>
+  <section><h2 id="alltitle">On this network</h2><div class="grid" id="list"></div></section>
+</main>
+
+<dialog id="nick"><form method="dialog" id="nickf">
+  <h3>Nickname</h3><p class="sub" id="nickfor"></p>
+  <label for="nickin">Name shown on this tablet</label><input id="nickin" maxlength="40" autocomplete="off" placeholder="e.g. Board room · 75 inch TV">
+  <div class="row"><button class="b" value="clear" type="submit">Remove nickname</button><button class="b" value="cancel" type="submit">Cancel</button><button class="b pri" value="save" type="submit">Save</button></div>
+</form></dialog>
+
+<dialog id="set"><form method="dialog" id="setf">
+  <h3>Settings</h3>
+  <label for="netin">Network to search (first three numbers of the PC's IP)</label><input id="netin" inputmode="decimal" autocomplete="off" placeholder="e.g. 192.168.1">
+  <p class="note">Leave empty to search the usual office ranges automatically. Fill it in if the PCs are not found.</p>
+  <label for="portin">Port</label><input id="portin" inputmode="numeric" autocomplete="off" placeholder="8080">
+  <div class="row"><button class="b" value="forget" type="submit">Forget all PCs</button><button class="b" value="cancel" type="submit">Cancel</button><button class="b pri" value="save" type="submit">Save</button></div>
+</form></dialog>
+
+<script>
+/* The Palm Connect — finds the Unity presentation PCs on the local Wi-Fi from a fixed web address.
+   Each PC answers http://<ip>:<port>/api/ping with {app:'unity', name, host, id, port, screens}; once one PC is found it lists the others (/api/rooms).
+   PCs are remembered by their fixed id, so nicknames and favourites survive IP changes. Everything is stored only on this tablet. */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+let saved = load('tpc.pcs', {});          // id -> {nick, fav, ip, port, host, name, seen}
+let cfg = load('tpc.cfg', {net: '', port: ''});
+let lastId = load('tpc.last', null);
+const live = new Map();                    // id -> live info from this scan
+let scanning = false, denied = false;
+
+const PORT = () => +cfg.port || 8080;
+const keyOf = j => j.id || j.host || (j.ip + ':' + j.port);
+const COMMON = ['192.168.1', '192.168.0', '192.168.29', '192.168.31', '192.168.2', '192.168.68', '192.168.10', '192.168.100', '192.168.88', '192.168.178', '10.0.0', '10.0.1', '172.16.0'];
+
+function ping(ip, port, ms) {
+  const opt = {cache: 'no-store', signal: AbortSignal.timeout(ms)};
+  try { opt.targetAddressSpace = 'local'; } catch (e) {}
+  return fetch(`http://${ip}:${port}/api/ping`, opt).then(r => r.ok ? r.json() : null).then(j => j && j.app === 'unity' ? j : null)
+    .catch(e => { if (e && e.name === 'NotAllowedError') denied = true; return null; });
+}
+async function rooms(ip, port) {
+  const opt = {cache: 'no-store', signal: AbortSignal.timeout(3000)}; try { opt.targetAddressSpace = 'local'; } catch (e) {}
+  try { const r = await fetch(`http://${ip}:${port}/api/rooms`, opt); if (r.ok) for (const x of await r.json()) if (x.ip && !x.ip.startsWith('127.')) found(Object.assign({}, x)); } catch (e) {}
+}
+function found(j) {
+  const id = keyOf(j); if (!id) return;
+  const was = live.get(id);
+  live.set(id, Object.assign(was || {}, j, {id, seen: Date.now()}));
+  const s = saved[id] || (saved[id] = {});
+  Object.assign(s, {ip: j.ip, port: j.port || PORT(), host: j.host || s.host, name: j.name || s.name, seen: Date.now()}); keep('tpc.pcs', saved);
+  if (!was) rooms(j.ip, j.port || PORT());   // ask it about the other rooms
+  draw();
+}
+const label = (id, s, l) => (s && s.nick) || (l && l.name) || (s && s.name) || (l && l.host) || 'Presentation PC';
+
+function card(id) {
+  const s = saved[id] || {}, l = live.get(id), on = !!l, ip = (l || s).ip, port = (l || s).port || PORT();
+  const host = (l && l.host) || s.host, room = (l && l.name) || s.name;
+  const sub = [host && `PC name ${esc(host)}`, s.nick && room && room !== s.nick ? `Room "${esc(room)}"` : '', ip ? `${esc(ip)}:${esc(port)}` : ''].filter(Boolean).join(' · ');
+  const st = on ? `<span class="dot ${l.screens ? 'ok' : ''}"></span>${l.screens ? 'Online · TV is on' : 'Online · TV not open yet'}` : `<span class="dot"></span>${scanning ? 'Looking…' : 'Not found on this network'}`;
+  return `<div class="pc ${on ? 'go' : 'off'} ${id === lastId ? 'last' : ''}" data-id="${esc(id)}" role="button" tabindex="0">
+    <div class="tools"><button class="ic ${s.fav ? 'fav' : ''}" data-act="fav" type="button" aria-label="Favourite">${s.fav ? '★' : '☆'}</button><button class="ic" data-act="nick" type="button" aria-label="Nickname">✎</button></div>
+    <b>${esc(label(id, s, l))}${id === lastId ? '<span class="tag">Last used</span>' : ''}</b><span class="m">${sub}</span><span class="st">${st}</span></div>`;
+}
+function draw() {
+  const ids = new Set([...live.keys(), ...Object.keys(saved).filter(k => saved[k].fav)]);
+  const sort = (a, b) => label(a, saved[a], live.get(a)).localeCompare(label(b, saved[b], live.get(b)), undefined, {numeric: true});
+  const favs = [...ids].filter(id => saved[id] && saved[id].fav).sort(sort), rest = [...live.keys()].filter(id => !(saved[id] && saved[id].fav)).sort(sort);
+  $('favsec').style.display = favs.length ? '' : 'none';
+  $('favs').innerHTML = favs.map(card).join('');
+  $('alltitle').textContent = favs.length ? 'Other PCs on this network' : 'On this network';
+  $('list').innerHTML = rest.map(card).join('') || (favs.length ? `<div class="empty">No other PCs found.</div>` : `<div class="empty"><b>${scanning ? 'Searching the Wi-Fi…' : 'No presentation PCs found yet.'}</b><br>Make sure the PC is switched on with its presenter window open, and this tablet is on the same Wi-Fi.</div>`);
+  $('help').classList.toggle('on', denied && !live.size);
+}
+function status(html) { $('state').innerHTML = html; }
+
+async function sweep(nets, port) {
+  const jobs = []; for (const n of nets) for (let i = 1; i < 255; i++) jobs.push(`${n}.${i}`);
+  let done = 0; const total = jobs.length;
+  const worker = async () => { while (jobs.length && !(live.size && done > 254)) { const ip = jobs.shift(); const j = await ping(ip, port, 1400); if (j) found(Object.assign(j, {ip})); done++;
+    if (done % 25 === 0) status(`<span class="spin"></span>Searching ${esc(nets.join(', '))}… <span class="prog"><i style="width:${Math.round(done / total * 100)}%"></i></span>`); } };
+  await Promise.all(Array.from({length: 48}, worker));
+}
+async function scan() {
+  if (scanning) return; scanning = true; denied = false; $('scan').disabled = true; draw();
+  status('<span class="spin"></span>Checking known PCs…');
+  // 1. PCs seen before, at their last address
+  await Promise.all(Object.entries(saved).map(async ([id, s]) => { if (!s.ip) return; const j = await ping(s.ip, s.port || PORT(), 2500); if (j) found(Object.assign(j, {ip: s.ip})); }));
+  // 2. the whole network range(s): the one set in Settings, else ranges PCs were seen on, else the usual office ranges
+  if (!live.size || cfg.net) {
+    const seenNets = [...new Set(Object.values(saved).map(s => s.ip && s.ip.split('.').slice(0, 3).join('.')).filter(Boolean))];
+    const nets = cfg.net ? [cfg.net.trim().replace(/\.$/, '')] : [...new Set([...seenNets, ...COMMON])];
+    for (let i = 0; i < nets.length && !live.size; i += 2) await sweep(nets.slice(i, i + 2), PORT());
+  }
+  scanning = false; $('scan').disabled = false;
+  status(live.size ? `${live.size} PC${live.size > 1 ? 's' : ''} found · ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}` : denied ? 'Permission needed — see below.' : 'No PCs found. Try again, or set the network in Settings.');
+  draw();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'), c = e.target.closest('.pc'); if (!c) return; const id = c.dataset.id;
+  if (t && t.dataset.act === 'fav') { const s = saved[id] || (saved[id] = {}); s.fav = !s.fav; keep('tpc.pcs', saved); return draw(); }
+  if (t && t.dataset.act === 'nick') { $('nickin').value = (saved[id] || {}).nick || ''; $('nickfor').textContent = [((live.get(id) || {}).host || (saved[id] || {}).host), ((live.get(id) || saved[id] || {}).ip)].filter(Boolean).join(' · ');
+    $('nick').dataset.id = id; $('nick').showModal(); setTimeout(() => $('nickin').focus(), 50); return; }
+  const l = live.get(id); if (!l) return;
+  lastId = id; keep('tpc.last', id);
+  location.href = `http://${l.ip}:${l.port || PORT()}/`;
+});
+$('nick').addEventListener('close', () => { const id = $('nick').dataset.id, v = $('nick').returnValue; if (!id) return; const s = saved[id] || (saved[id] = {});
+  if (v === 'save') s.nick = $('nickin').value.trim(); if (v === 'clear') delete s.nick; keep('tpc.pcs', saved); draw(); });
+$('settings').onclick = () => { $('netin').value = cfg.net || ''; $('portin').value = cfg.port || ''; $('set').showModal(); };
+$('set').addEventListener('close', () => { const v = $('set').returnValue;
+  if (v === 'save') { cfg = {net: $('netin').value.trim(), port: $('portin').value.trim()}; keep('tpc.cfg', cfg); live.clear(); scan(); }
+  if (v === 'forget' && confirm('Forget all PCs, favourites and nicknames on this tablet?')) { saved = {}; lastId = null; keep('tpc.pcs', saved); keep('tpc.last', null); live.clear(); draw(); scan(); } });
+$('scan').onclick = () => { live.clear(); scan(); };
+setInterval(() => { if (!scanning) for (const [id, l] of live) ping(l.ip, l.port || PORT(), 2500).then(j => { if (j) found(Object.assign(j, {ip: l.ip})); else { live.delete(id); draw(); } }); }, 8000);
+draw(); scan();
+</script>
+</body>
+</html>
