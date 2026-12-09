@@ -54,6 +54,10 @@ dialog label{display:block;font-size:14px;color:var(--muted);margin:16px 0 6px}
 dialog input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--paper)}
 dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
 dialog .note{font-size:13px;color:var(--muted);margin-top:8px}
+#stage{position:fixed;inset:0;z-index:50;background:#000;display:none}
+#stage.on{display:block}
+#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#121a16}
+#stage .wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -70,6 +74,7 @@ dialog .note{font-size:13px;color:var(--muted);margin-top:8px}
   <section><h2 id="alltitle">On this network</h2><div class="grid" id="list"></div></section>
 </main>
 
+<div id="stage"><div class="wait" id="wait">Connecting…</div></div>
 <dialog id="nick"><form method="dialog" id="nickf">
   <h3>Nickname</h3><p class="sub" id="nickfor"></p>
   <label for="nickin">Name shown on this tablet</label><input id="nickin" maxlength="40" autocomplete="off" placeholder="e.g. Board room · 75 inch TV">
@@ -175,7 +180,7 @@ document.addEventListener('click', e => {
     $('nick').dataset.id = id; $('nick').showModal(); setTimeout(() => $('nickin').focus(), 50); return; }
   const l = live.get(id); if (!l) return;
   lastId = id; keep('tpc.last', id);
-  location.href = `http://${l.ip}:${l.port || PORT()}/`;
+  openPresenter(`http://${l.ip}:${l.port || PORT()}/`);
 });
 $('nick').addEventListener('close', () => { const id = $('nick').dataset.id, v = $('nick').returnValue; if (!id) return; const s = saved[id] || (saved[id] = {});
   if (v === 'save') s.nick = $('nickin').value.trim(); if (v === 'clear') delete s.nick; keep('tpc.pcs', saved); draw(); });
@@ -185,6 +190,20 @@ $('set').addEventListener('close', () => { const v = $('set').returnValue;
   if (v === 'forget' && confirm('Forget all PCs, favourites and nicknames on this tablet?')) { saved = {}; lastId = null; keep('tpc.pcs', saved); keep('tpc.last', null); live.clear(); draw(); scan(); } });
 $('scan').onclick = () => { live.clear(); scan(); };
 setInterval(() => { if (!scanning) for (const [id, l] of live) ping(l.ip, l.port || PORT(), 2500).then(j => { if (j) found(Object.assign(j, {ip: l.ip})); else { live.delete(id); draw(); } }); }, 8000);
+// The presenter opens inside this page, so this secure page can keep the tablet's screen on (the PC's own page cannot).
+// If the tablet's browser refuses to show it here, it opens on its own instead.
+let wake = null, framed = null, hello = false;
+async function keepAwake() { try { if ('wakeLock' in navigator && !wake && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; if (framed) keepAwake(); }); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (framed && document.visibilityState === 'visible') keepAwake(); });
+function openPresenter(url) {
+  hello = false; keepAwake();
+  try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen({navigationUI: 'hide'}).catch(() => {}); } catch (e) {}
+  const st = $('stage'); st.querySelectorAll('iframe').forEach(f => f.remove()); $('wait').style.display = '';
+  const f = document.createElement('iframe'); f.allow = 'fullscreen; screen-wake-lock; local-network-access'; f.src = url + '?embed=1'; st.appendChild(f); st.classList.add('on'); framed = url;
+  setTimeout(() => { if (framed === url && !hello) location.href = url; }, 7000);   // could not show it here: open it directly
+}
+function closePresenter() { framed = null; $('stage').classList.remove('on'); $('stage').querySelectorAll('iframe').forEach(f => f.remove()); try { wake && wake.release(); } catch (e) {} wake = null; try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} scan(); }
+window.addEventListener('message', e => { const m = e.data || {}; if (m.unity === 'hello') { hello = true; $('wait').style.display = 'none'; } if (m.unity === 'close') closePresenter(); });
 draw(); scan();
 </script>
 </body>
