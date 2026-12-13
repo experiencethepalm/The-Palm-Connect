@@ -30,7 +30,7 @@ h2{font:500 13px/1 Jost,system-ui,sans-serif;letter-spacing:.2em;text-transform:
 .pc.go:hover{background:rgba(255,255,255,.12)}
 .pc.off{opacity:.55}
 .pc.last{border-color:var(--terra);box-shadow:0 0 0 1px var(--terra) inset}
-.pc b{font:600 27px/1.1 'Cormorant Garamond',Georgia,serif;padding-right:96px;word-break:break-word}
+.pc b{font:600 27px/1.1 'Cormorant Garamond',Georgia,serif;padding-right:146px;word-break:break-word}
 .pc .m{font-size:14px;color:var(--muted)}
 .pc .st{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:auto;padding-top:8px}
 .dot{width:10px;height:10px;border-radius:50%;background:#8a8a8a;flex:none}.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
@@ -63,7 +63,7 @@ dialog .note{font-size:13px;color:var(--muted);margin-top:8px}
 <body>
 <main>
   <header>
-    <div><h1><small>The Palm Group</small>The Palm Connect</h1><p class="sub">Finds the presentation PCs on this Wi-Fi. Tap one to connect.</p></div>
+    <div><h1><small>The Palm Group</small>The Palm Connect</h1><p class="sub">Finds the presentation PCs on this Wi-Fi. Tap one to connect. The signal-bars button opens that room’s Connection check.</p></div>
     <div class="bar"><button class="b" id="settings" type="button">Settings</button><button class="b pri" id="scan" type="button">Scan network</button></div>
   </header>
   <div class="state" id="state"></div>
@@ -135,7 +135,7 @@ function card(id) {
   const sub = [host && `PC name ${esc(host)}`, s.nick && room && room !== s.nick ? `Room "${esc(room)}"` : '', ip ? `${esc(ip)}:${esc(port)}` : ''].filter(Boolean).join(' · ');
   const st = on ? `<span class="dot ${l.screens ? 'ok' : ''}"></span>${l.screens ? 'Online · TV is on' : 'Online · TV not open yet'}` : `<span class="dot"></span>${scanning ? 'Looking…' : 'Not found on this network'}`;
   return `<div class="pc ${on ? 'go' : 'off'} ${id === lastId ? 'last' : ''}" data-id="${esc(id)}" role="button" tabindex="0">
-    <div class="tools"><button class="ic ${s.fav ? 'fav' : ''}" data-act="fav" type="button" aria-label="Favourite">${s.fav ? '★' : '☆'}</button><button class="ic" data-act="nick" type="button" aria-label="Nickname">✎</button></div>
+    <div class="tools"><button class="ic ${s.fav ? 'fav' : ''}" data-act="fav" type="button" aria-label="Favourite">${s.fav ? '★' : '☆'}</button><button class="ic" data-act="nick" type="button" aria-label="Nickname">✎</button>${on ? `<button class="ic" data-act="diag" type="button" aria-label="Connection check" title="Connection check"><svg width="20" height="18" viewBox="0 0 20 18" fill="currentColor"><rect x="1" y="12" width="3.5" height="6" rx="1"/><rect x="6" y="8" width="3.5" height="10" rx="1"/><rect x="11" y="4" width="3.5" height="14" rx="1"/><rect x="16" y="0" width="3.5" height="18" rx="1" opacity=".45"/></svg></button>` : ''}</div>
     <b>${esc(label(id, s, l))}${id === lastId ? '<span class="tag">Last used</span>' : ''}</b><span class="m">${sub}</span><span class="st">${st}</span></div>`;
 }
 function draw() {
@@ -179,6 +179,7 @@ document.addEventListener('click', e => {
   if (t && t.dataset.act === 'nick') { $('nickin').value = (saved[id] || {}).nick || ''; $('nickfor').textContent = [((live.get(id) || {}).host || (saved[id] || {}).host), ((live.get(id) || saved[id] || {}).ip)].filter(Boolean).join(' · ');
     $('nick').dataset.id = id; $('nick').showModal(); setTimeout(() => $('nickin').focus(), 50); return; }
   const l = live.get(id); if (!l) return;
+  if (t && t.dataset.act === 'diag') { window.open(`http://${l.ip}:${l.port || PORT()}/diag`, '_blank'); return; }   // that room's Connection check page
   lastId = id; keep('tpc.last', id);
   openPresenter(`http://${l.ip}:${l.port || PORT()}/`);
 });
